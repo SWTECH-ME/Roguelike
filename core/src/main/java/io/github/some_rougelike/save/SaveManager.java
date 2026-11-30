@@ -9,7 +9,9 @@ import io.github.some_rougelike.logic.HandEvaluator;
 import io.github.some_rougelike.logic.RunState;
 import io.github.some_rougelike.model.RankProgress;
 
+import java.io.File;
 import java.util.Arrays;
+import java.util.Locale;
 
 public class SaveManager {
     private static final SaveManager INSTANCE = new SaveManager();
@@ -36,11 +38,51 @@ public class SaveManager {
         return new PlainSaveStrategy();
     }
 
+    private FileHandle getSaveFile() {
+        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+        String baseDir = null;
+
+        if (os.contains("win")) {
+            baseDir = System.getenv("APPDATA");
+        } else if (os.contains("mac")) {
+            String home = System.getProperty("user.home");
+            if (home != null && !home.isEmpty()) {
+                baseDir = home + File.separator + "Library" + File.separator + "Application Support";
+            }
+        } else {
+            String xdg = System.getenv("XDG_DATA_HOME");
+            if (xdg != null && !xdg.isEmpty()) {
+                baseDir = xdg;
+            } else {
+                String home = System.getProperty("user.home");
+                if (home != null && !home.isEmpty()) {
+                    baseDir = home + File.separator + ".local" + File.separator + "share";
+                }
+            }
+        }
+
+        if (baseDir != null && !baseDir.isEmpty()) {
+            File target = new File(new File(baseDir, GameConfig.APP_DATA_DIR_NAME), GameConfig.SAVE_FILE_PATH);
+            return Gdx.files.absolute(target.getAbsolutePath());
+        }
+        return Gdx.files.local(GameConfig.SAVE_FILE_PATH);
+    }
+
     public void load() {
         if (Gdx.files == null) {
             return;
         }
-        FileHandle file = Gdx.files.local(GameConfig.SAVE_FILE_PATH);
+        FileHandle file = getSaveFile();
+        boolean migratedFromLegacy = false;
+
+        if (!file.exists()) {
+            FileHandle legacyFile = Gdx.files.local(GameConfig.SAVE_FILE_PATH);
+            if (legacyFile.exists() && !legacyFile.file().getAbsolutePath().equals(file.file().getAbsolutePath())) {
+                file = legacyFile;
+                migratedFromLegacy = true;
+            }
+        }
+
         if (file.exists()) {
             try {
                 String rawContent = file.readString("UTF-8");
@@ -54,6 +96,10 @@ public class SaveManager {
             } catch (Exception e) {
                 Gdx.app.error("SaveManager", "Failed to load save file: " + e.getMessage());
                 currentSave = new GameSaveData();
+            }
+            if (migratedFromLegacy) {
+                loaded = true;
+                save();
             }
         } else {
             currentSave = new GameSaveData();
@@ -75,7 +121,10 @@ public class SaveManager {
         }
         ensureLoaded();
         try {
-            FileHandle file = Gdx.files.local(GameConfig.SAVE_FILE_PATH);
+            FileHandle file = getSaveFile();
+            if (file.parent() != null) {
+                file.parent().mkdirs();
+            }
             String prettyJson = json.prettyPrint(currentSave);
             String encoded = getStrategy().encode(prettyJson);
             file.writeString(encoded, false, "UTF-8");

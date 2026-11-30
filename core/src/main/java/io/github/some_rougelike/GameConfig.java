@@ -7,7 +7,7 @@ public class GameConfig {
 
     // --- SPLASH SCREEN ---
     public static final String SPLASH_LOGO_PATH = "ui/logo.jpg";
-    public static final float SPLASH_LOGO_SCALE = 0.12f;
+    public static final float SPLASH_LOGO_SCALE = 1.0f;
     public static final float SPLASH_FADE_IN_DURATION = 1.0f;
     public static final float SPLASH_HOLD_DURATION = 1.5f;
     public static final float SPLASH_FADE_OUT_DURATION = 1.0f;
@@ -198,7 +198,9 @@ public class GameConfig {
     public static final String DOUBLE_SCORING_NUMBER_COLOR = "FF66FF";
 
     // --- SAVE SYSTEM & ENCRYPTION ---
-    // Local path where the JSON save file is stored
+    // Application folder name under the OS user data directory (e.g. %APPDATA%\CardsAway on Windows)
+    public static final String APP_DATA_DIR_NAME = "CardsAway";
+    // Relative path within the user data directory (and legacy local path) where the JSON save file is stored
     public static final String SAVE_FILE_PATH = "saves/savegame.json";
     // Toggle between readable plain JSON (false, great for debugging) and AES encrypted save (true)
     public static final boolean SAVE_ENCRYPTION_ENABLED = false;

@@ -16,14 +16,14 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Array;
 
+import io.github.some_rougelike.GameConfig;
 import io.github.some_rougelike.Main;
+import io.github.some_rougelike.audio.SoundManager;
+import io.github.some_rougelike.save.SaveManager;
 import io.github.some_rougelike.screens.CollectionScreen;
 import io.github.some_rougelike.screens.FriendsScreen;
 import io.github.some_rougelike.screens.ProfileScreen;
 import io.github.some_rougelike.screens.SettingsScreen;
-import io.github.some_rougelike.audio.SoundManager;
-import io.github.some_rougelike.save.SaveManager;
-import io.github.some_rougelike.GameConfig;
 
 public class MainMenuUIBuilder {
 
@@ -40,7 +40,7 @@ public class MainMenuUIBuilder {
         leftMenu.setFillParent(true);
         leftMenu.left().padLeft(120 * scale);
 
-        Label titleLabel = new Label("ROUGELIKE", skin);
+        Label titleLabel = new Label("Cards Away", skin);
         titleLabel.setFontScale(GameConfig.MAIN_MENU_TITLE_SIZE * scale);
         titleLabel.setColor(Color.WHITE);
         leftMenu.add(titleLabel).padBottom(60 * scale).left();
